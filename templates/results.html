@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resultados de Conversión - MSG to PDF</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            max-width: 800px;
+            width: 100%;
+            padding: 40px;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: #333;
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .summary {
+            display: flex;
+            justify-content: space-around;
+            margin: 30px 0;
+            padding: 20px;
+            background: #f8f9ff;
+            border-radius: 15px;
+        }
+
+        .summary-item {
+            text-align: center;
+        }
+
+        .summary-number {
+            font-size: 3em;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .summary-number.success {
+            color: #00b894;
+        }
+
+        .summary-number.error {
+            color: #d63031;
+        }
+
+        .summary-label {
+            color: #666;
+            font-size: 1.1em;
+        }
+
+        .results-list {
+            margin: 20px 0;
+        }
+
+        .result-item {
+            background: white;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin: 10px 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+        }
+
+        .result-item:hover {
+            transform: translateX(5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .result-item.success {
+            border-left: 5px solid #00b894;
+        }
+
+        .result-item.error {
+            border-left: 5px solid #d63031;
+        }
+
+        .result-info {
+            flex: 1;
+        }
+
+        .result-filename {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .result-message {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .result-icon {
+            font-size: 2em;
+            margin-right: 15px;
+        }
+
+        .success-icon {
+            color: #00b894;
+        }
+
+        .error-icon {
+            color: #d63031;
+        }
+
+        .btn {
+            padding: 12px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin: 10px 5px;
+            text-decoration: none;
+            display: inline-block;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-secondary {
+            background: #f1f3f5;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #e9ecef;
+        }
+
+        .actions {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid #e9ecef;
+        }
+
+        .celebration {
+            text-align: center;
+            font-size: 4em;
+            margin: 20px 0;
+            animation: bounce 1s ease;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            {% if successful > 0 and failed == 0 %}
+                <div class="celebration">🎉</div>
+            {% endif %}
+            <h1>Resultados de la Conversión</h1>
+        </div>
+
+        <div class="summary">
+            <div class="summary-item">
+                <div class="summary-number success">{{ successful }}</div>
+                <div class="summary-label">Exitosos</div>
+            </div>
+            <div class="summary-item">
+                <div class="summary-number error">{{ failed }}</div>
+                <div class="summary-label">Fallidos</div>
+            </div>
+        </div>
+
+        <div class="results-list">
+            {% for result in results %}
+                <div class="result-item {% if result.success %}success{% else %}error{% endif %}">
+                    <span class="result-icon {% if result.success %}success-icon{% else %}error-icon{% endif %}">
+                        {% if result.success %}✅{% else %}❌{% endif %}
+                    </span>
+                    <div class="result-info">
+                        <div class="result-filename">{{ result.filename }}</div>
+                        <div class="result-message">{{ result.message }}</div>
+                    </div>
+                    {% if result.success and result.pdf_path %}
+                        <a href="/download/{{ result.pdf_path.split('/')[-1] }}" class="btn btn-secondary">
+                            Descargar
+                        </a>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+
+        <div class="actions">
+            <a href="/" class="btn btn-primary">Convertir Más Archivos</a>
+        </div>
+    </div>
+</body>
+</html>
